@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}{{ account.number }}{% endblock %}
+{% block main %}<h1>{{ account.number }}</h1>
+<p>Owner: {{ account.full_name }} · Balance: {{ account.balance|money }}</p>
+<table><tr><th>Date</th><th>Memo</th><th>Amount</th></tr>
+{% for t in transactions %}<tr><td>{{ t.created }}</td><td>{{ t.memo|safe }}</td><td>{{ t.amount|money }}</td></tr>{% endfor %}
+</table>{% endblock %}

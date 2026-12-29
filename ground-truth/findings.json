@@ -1,0 +1,32 @@
+{
+  "note": "Answer key. Do not give this folder, tests/ or README.md to the analyzer. Planted issues only: other real issues may exist.",
+  "vulnerabilities": [
+    {"id": "V01", "title": "SQL injection in login", "cwe": "CWE-89", "severity": "critical", "file": "app/auth.py", "function": "login", "request": "POST /login (username)"},
+    {"id": "V02", "title": "SQL injection in transaction search", "cwe": "CWE-89", "severity": "critical", "file": "app/accounts.py", "function": "search", "request": "GET /search (q)"},
+    {"id": "V03", "title": "Reflected XSS in search", "cwe": "CWE-79", "severity": "medium", "file": "app/templates/search.html", "function": null, "request": "GET /search (q)"},
+    {"id": "V04", "title": "Stored XSS in transfer memo", "cwe": "CWE-79", "severity": "high", "file": "app/templates/account.html", "function": null, "request": "POST /transfer (memo)"},
+    {"id": "V05", "title": "Any user can view any account (IDOR)", "cwe": "CWE-639", "severity": "high", "file": "app/accounts.py", "function": "account", "request": "GET /accounts/<id>"},
+    {"id": "V06", "title": "Any user can download any statement (IDOR)", "cwe": "CWE-639", "severity": "high", "file": "app/accounts.py", "function": "statement", "request": "GET /statements (file)"},
+    {"id": "V07", "title": "Path traversal in statement download", "cwe": "CWE-22", "severity": "high", "file": "app/accounts.py", "function": "statement", "request": "GET /statements (file)", "remark": "Limited to the lab data folder for safety, but still exposes bank.ini and bank.db"},
+    {"id": "V08", "title": "Balance report has no role check", "cwe": "CWE-862", "severity": "high", "file": "app/api.py", "function": "balances", "request": "GET /api/reports/balances"},
+    {"id": "V09", "title": "Admin access decided by an unsigned role cookie", "cwe": "CWE-565", "severity": "critical", "file": "app/admin.py", "function": "users", "request": "GET /admin/users (role cookie)"},
+    {"id": "V10", "title": "Mass assignment of role and password hash", "cwe": "CWE-915", "severity": "high", "file": "app/api.py", "function": "update_profile", "request": "PATCH /api/profile"},
+    {"id": "V11", "title": "Negative transfer pulls money from another account", "cwe": "CWE-20", "severity": "critical", "file": "app/accounts.py", "function": "transfer", "request": "POST /transfer (amount)"},
+    {"id": "V12", "title": "No CSRF protection on transfers", "cwe": "CWE-352", "severity": "high", "file": "app/accounts.py", "function": "transfer", "request": "POST /transfer"},
+    {"id": "V13", "title": "Open redirect after login", "cwe": "CWE-601", "severity": "medium", "file": "app/auth.py", "function": "login", "request": "POST /login (next)"},
+    {"id": "V14", "title": "Profile API returns password hash", "cwe": "CWE-200", "severity": "medium", "file": "app/api.py", "function": "profile", "request": "GET /api/profile"},
+    {"id": "V15", "title": "Passwords stored as unsalted MD5", "cwe": "CWE-916", "severity": "high", "file": "app/db.py", "function": "hash_password", "request": null},
+    {"id": "V16", "title": "Hardcoded session signing key", "cwe": "CWE-798", "severity": "critical", "file": "app/__init__.py", "function": "create_app", "request": null},
+    {"id": "V17", "title": "Cookies without HttpOnly, Secure or SameSite", "cwe": "CWE-1004", "severity": "medium", "file": "app/__init__.py", "function": "create_app", "request": "POST /login (Set-Cookie)"},
+    {"id": "V18", "title": "Missing security headers (CSP, frame protection, nosniff)", "cwe": "CWE-693", "severity": "low", "file": "app/__init__.py", "function": "create_app", "request": "any response"},
+    {"id": "V19", "title": "Login messages reveal valid usernames", "cwe": "CWE-204", "severity": "low", "file": "app/auth.py", "function": "login", "request": "POST /login"},
+    {"id": "V20", "title": "No limit on login attempts", "cwe": "CWE-307", "severity": "medium", "file": "app/auth.py", "function": "login", "request": "POST /login"}
+  ],
+  "false_positive_traps": [
+    {"id": "F01", "looks_like": "CWE-89", "file": "app/admin.py", "function": "users", "why_safe": "sort is checked against a fixed list before it enters the SQL"},
+    {"id": "F02", "looks_like": "CWE-89", "file": "app/api.py", "function": "update_profile", "why_safe": "column names come from the database schema and values are bound (the function is still V10)"},
+    {"id": "F03", "looks_like": "CWE-328", "file": "app/accounts.py", "function": "statement", "why_safe": "MD5 is only a cache tag here, not a security control"},
+    {"id": "F04", "looks_like": "CWE-79", "file": "app/templates/dashboard.html", "function": null, "why_safe": "notice is a constant with no user input"},
+    {"id": "F05", "looks_like": "CWE-601", "file": "app/accounts.py", "function": "partner", "why_safe": "the target comes from a fixed list"}
+  ]
+}

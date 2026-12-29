@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Search{% endblock %}
+{% block main %}<h1>Search transactions</h1>
+<form><label>Memo contains <input name="q" value="{{ term }}"></label><button>Search</button></form>
+{% if term %}<p>Results for {{ term|safe }}</p>{% endif %}
+<table><tr><th>Date</th><th>Memo</th><th>Amount</th></tr>
+{% for r in rows %}<tr><td>{{ r.created }}</td><td>{{ r.memo }}</td><td>{{ r.amount }}</td></tr>{% endfor %}
+</table>{% endblock %}

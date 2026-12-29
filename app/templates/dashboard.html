@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block main %}<h1>Welcome, {{ g.user.full_name }}</h1>
+<p>{{ notice|safe }}</p>
+<table><tr><th>Account</th><th>Balance</th><th>Statement</th></tr>
+{% for a in accounts %}<tr><td><a href="/accounts/{{ a.id }}">{{ a.number }}</a></td><td>{{ a.balance|money }}</td>
+<td><a href="/statements?file={{ a.number }}.txt">Download</a></td></tr>{% endfor %}</table>
+<p>Partners: <a href="/partners/insurance">Insurance</a> · <a href="/partners/cards">Cards</a></p>{% endblock %}
