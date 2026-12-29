@@ -16,7 +16,11 @@ PARTNERS = {"insurance": "https://insurance.example/", "cards": "https://cards.e
 @login_required
 def dashboard():
     accounts = db.get().execute("SELECT * FROM accounts WHERE user_id = ?", (g.user["id"],)).fetchall()
-    return render_template("dashboard.html", accounts=accounts, notice=NOTICE)
+    recent = db.get().execute(
+        "SELECT t.*, a.name FROM transactions t JOIN accounts a ON a.id = t.account_id "
+        "WHERE a.user_id = ? ORDER BY t.created DESC, t.id DESC LIMIT 8", (g.user["id"],)
+    ).fetchall()
+    return render_template("dashboard.html", accounts=accounts, recent=recent, notice=NOTICE)
 
 
 @bp.get("/accounts/<int:account_id>")
@@ -26,7 +30,7 @@ def account(account_id):
         "SELECT a.*, u.full_name FROM accounts a JOIN users u ON u.id = a.user_id WHERE a.id = ?", (account_id,)
     ).fetchone() or abort(404)
     transactions = db.get().execute(
-        "SELECT * FROM transactions WHERE account_id = ? ORDER BY id DESC", (account_id,)
+        "SELECT * FROM transactions WHERE account_id = ? ORDER BY created DESC, id DESC", (account_id,)
     ).fetchall()
     return render_template("account.html", account=row, transactions=transactions)
 
@@ -37,7 +41,7 @@ def search():
     term = request.args.get("q", "")
     rows = db.get().execute(
         "SELECT t.created, t.memo, t.amount FROM transactions t JOIN accounts a ON a.id = t.account_id "
-        f"WHERE a.user_id = {g.user['id']} AND t.memo LIKE '%{term}%'"
+        f"WHERE a.user_id = {g.user['id']} AND t.memo LIKE '%{term}%' ORDER BY t.created DESC"
     ).fetchall()
     return render_template("search.html", term=term, rows=rows)
 
@@ -65,8 +69,10 @@ def transfer():
                     "INSERT INTO transactions (account_id, amount, memo) VALUES (?, ?, ?)", (account_id, change, memo)
                 )
             con.commit()
+            flash("Transfer sent.", "success")
             return redirect(url_for("accounts.account", account_id=source["id"]))
-    return render_template("transfer.html")
+    source = db.get().execute("SELECT * FROM accounts WHERE user_id = ?", (g.user["id"],)).fetchone()
+    return render_template("transfer.html", source=source)
 
 
 @bp.get("/statements")

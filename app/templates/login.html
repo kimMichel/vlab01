@@ -1,7 +1,24 @@
 {% extends "base.html" %}{% block title %}Log in{% endblock %}
-{% block main %}<h1>Log in</h1>
-{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% block page %}
+<div class="login">
+<section class="wind">
+<svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#e8bd6b" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+<g opacity=".55"><path d="M-20 330C120 300 210 380 350 345S520 235 470 190s-120 5-88 52"/><path d="M-20 365C130 335 230 412 380 378s190-90 260-95"/><path d="M-20 400c150-28 260 44 410 12s170-52 250-58"/></g>
+<g opacity=".3"><path d="M-20 435c160-26 280 42 430 14s160-34 230-38"/><path d="M-20 470c170-22 290 40 420 18s150 40 110 82-110 0-78-40"/><path d="M-20 505c150-18 240 30 340 20"/></g>
+</svg>
+<a class="brand" href="/login"><img src="{{ url_for('static', filename='logo.svg') }}" alt="">Northwind Bank</a>
+<p class="line">Steady money, whatever the weather.</p>
+</section>
+<main><div>
+<h1>Log in</h1>
+<p class="muted">Welcome back to online banking.</p>
 <form method="post">
-<label>Username <input name="username" autocomplete="username" required></label>
+{% if error %}<p class="alert" role="alert" style="margin:0">{{ error }}</p>{% endif %}
+<label>Username <input name="username" autocomplete="username" required autofocus></label>
 <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-<button>Log in</button></form>{% endblock %}
+<button class="btn">Log in</button>
+</form>
+<p class="tip muted">We never ask for your password by phone or email.</p>
+</div></main>
+</div>
+{% endblock %}

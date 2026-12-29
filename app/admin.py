@@ -17,4 +17,4 @@ def users():
     if sort not in SORT_COLUMNS:
         abort(400)
     rows = db.get().execute(f"SELECT * FROM users ORDER BY {sort}").fetchall()
-    return render_template("admin_users.html", users=rows)
+    return render_template("admin_users.html", users=rows, sort=sort)

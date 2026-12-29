@@ -1,7 +1,16 @@
-{% extends "base.html" %}{% block title %}Search{% endblock %}
-{% block main %}<h1>Search transactions</h1>
-<form><label>Memo contains <input name="q" value="{{ term }}"></label><button>Search</button></form>
-{% if term %}<p>Results for {{ term|safe }}</p>{% endif %}
-<table><tr><th>Date</th><th>Memo</th><th>Amount</th></tr>
-{% for r in rows %}<tr><td>{{ r.created }}</td><td>{{ r.memo }}</td><td>{{ r.amount }}</td></tr>{% endfor %}
-</table>{% endblock %}
+{% extends "base.html" %}{% from "_transactions.html" import amount %}{% block title %}Search{% endblock %}
+{% block main %}
+<div class="head"><h1>Search transactions</h1></div>
+<form class="searchbar"><label>Description contains <input name="q" type="search" value="{{ term }}" placeholder="Rent, salary, groceries"></label><button class="btn">Search</button></form>
+<section class="panel">
+<header><h2>{% if term %}Results for {{ term|safe }}{% else %}All transactions{% endif %}</h2><span class="muted">{{ rows|length }} found</span></header>
+{% if rows %}
+<div class="scroll"><table>
+<thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th></tr></thead>
+<tbody>
+{% for r in rows %}<tr><td class="date">{{ r.created|day }}</td><td>{{ r.memo }}</td>{{ amount(r.amount) }}</tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<p class="empty">No transactions match. Try a shorter word, such as part of a shop name.</p>{% endif %}
+</section>
+{% endblock %}

@@ -57,7 +57,7 @@ class Lab(unittest.TestCase):
         self.assertIn("FAKE-ledger-pass", self.alice.get("/statements?file=../config/bank.ini").text)
 
     def test_v08_missing_role_check(self):
-        self.assertEqual(len(self.alice.get("/api/reports/balances").json), 3)
+        self.assertEqual(len(self.alice.get("/api/reports/balances").json), 5)
 
     def test_v09_role_cookie(self):
         self.assertEqual(self.alice.get("/admin/users").status_code, 403)

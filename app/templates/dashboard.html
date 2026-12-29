@@ -1,6 +1,33 @@
-{% extends "base.html" %}{% block main %}<h1>Welcome, {{ g.user.full_name }}</h1>
-<p>{{ notice|safe }}</p>
-<table><tr><th>Account</th><th>Balance</th><th>Statement</th></tr>
-{% for a in accounts %}<tr><td><a href="/accounts/{{ a.id }}">{{ a.number }}</a></td><td>{{ a.balance|money }}</td>
-<td><a href="/statements?file={{ a.number }}.txt">Download</a></td></tr>{% endfor %}</table>
-<p>Partners: <a href="/partners/insurance">Insurance</a> · <a href="/partners/cards">Cards</a></p>{% endblock %}
+{% extends "base.html" %}{% from "_transactions.html" import amount %}
+{% block main %}
+<div class="head"><h1>Welcome, {{ g.user.full_name }}</h1></div>
+<p class="notice">{{ notice|safe }}</p>
+<div class="cols">
+<div>
+<section class="panel">
+<header><h2>Your accounts</h2></header>
+<ul class="accounts">
+{% for a in accounts %}
+<li><a class="name" href="/accounts/{{ a.id }}">{{ a.name }}</a><span class="num balance">{{ a.balance|money }}</span>
+<span class="muted">{{ a.number }}</span><a href="/statements?file={{ a.number }}.txt">Statement</a></li>
+{% endfor %}
+</ul>
+</section>
+<section class="panel">
+<header><h2>Recent activity</h2><a href="/search">Search all</a></header>
+<div class="scroll"><table>
+<thead><tr><th>Date</th><th>Description</th><th class="wide">Account</th><th class="num">Amount</th></tr></thead>
+<tbody>
+{% for t in recent %}<tr><td class="date">{{ t.created|day }}</td><td>{{ t.memo }}</td><td class="muted wide">{{ t.name }}</td>{{ amount(t.amount) }}</tr>
+{% endfor %}
+</tbody></table></div>
+</section>
+</div>
+<aside>
+<div class="total"><p>Total balance</p><strong>{{ accounts|sum(attribute='balance')|money }}</strong>
+<a class="btn brass" href="/transfer">Transfer money</a></div>
+<section class="panel"><header><h2>From our partners</h2></header>
+<ul class="links"><li><a href="/partners/insurance">Home and travel insurance</a></li><li><a href="/partners/cards">Credit cards</a></li></ul></section>
+</aside>
+</div>
+{% endblock %}

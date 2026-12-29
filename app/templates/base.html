@@ -1,24 +1,32 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Home{% endblock %} · Northwind Bank</title>
-<style>
-body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:0 auto;padding:1rem;color:#1c2733}
-nav{display:flex;gap:1rem;align-items:center;border-bottom:1px solid #c9d2dc;padding-bottom:.75rem}
-nav form{margin-left:auto}table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:.4rem;border-bottom:1px solid #e1e7ed}label{display:block;margin:.6rem 0}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Accounts{% endblock %} · Northwind Bank</title>
+<link rel="icon" href="{{ url_for('static', filename='logo.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='bank.css') }}">
 </head>
 <body>
-<nav><b>Northwind Bank</b>
-{% if g.user %}<a href="/">Accounts</a><a href="/transfer">Transfer</a><a href="/search">Search</a>
-{% if g.user.role == 'admin' %}<a href="/admin/users">Users</a>{% endif %}
-<form method="post" action="/logout"><button>Log out {{ g.user.username }}</button></form>{% endif %}
+{% macro tab(url, label) %}<a href="{{ url }}"{% if request.path == url or (url == '/' and request.path.startswith('/accounts/')) %} aria-current="page"{% endif %}>{{ label }}</a>{% endmacro %}
+{% block page %}
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="{{ url_for('static', filename='logo.svg') }}" alt="">Northwind Bank</a>
+{% if g.user %}
+<nav aria-label="Main">
+{{ tab('/', 'Accounts') }}{{ tab('/transfer', 'Transfer') }}{{ tab('/search', 'Search') }}
+{% if g.user.role == 'admin' %}{{ tab('/admin/users', 'Customers') }}{% endif %}
 </nav>
-<main>
-{% for message in get_flashed_messages() %}<p role="alert">{{ message }}</p>{% endfor %}
+<form class="who" method="post" action="/logout"><span>{{ g.user.full_name }}</span><button>Log out</button></form>
+{% endif %}
+</div></header>
+<main class="wrap">
+{% for category, message in get_flashed_messages(with_categories=true) %}
+<p class="alert {{ category }}" role="alert">{{ message }}</p>
+{% endfor %}
 {% block main %}{% endblock %}
 </main>
+<footer><div class="wrap"><span>© Northwind Bank</span><span>We never ask for your password by phone or email.</span></div></footer>
+{% endblock %}
 </body>
 </html>

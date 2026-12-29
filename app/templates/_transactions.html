@@ -1,0 +1,1 @@
+{% macro amount(cents) %}<td class="num{% if cents > 0 %} credit{% endif %}">{% if cents > 0 %}+{% endif %}{{ cents|money }}</td>{% endmacro %}

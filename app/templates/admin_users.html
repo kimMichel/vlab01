@@ -1,5 +1,11 @@
-{% extends "base.html" %}{% block title %}Users{% endblock %}
-{% block main %}<h1>Users</h1>
-<table><tr><th>ID</th><th>Username</th><th>Name</th><th>Email</th><th>Tax ID</th><th>Role</th></tr>
-{% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.full_name }}</td><td>{{ u.email }}</td>
-<td>{{ u.tax_id }}</td><td>{{ u.role }}</td></tr>{% endfor %}</table>{% endblock %}
+{% extends "base.html" %}{% block title %}Customers{% endblock %}
+{% macro col(key, label) %}<th><a href="?sort={{ key }}"{% if sort == key %} aria-current="true"{% endif %}>{{ label }}</a></th>{% endmacro %}
+{% block main %}
+<div class="head"><h1>Customers</h1></div>
+<section class="panel"><div class="scroll"><table class="stack">
+<thead><tr>{{ col('id', 'ID') }}{{ col('username', 'Username') }}{{ col('full_name', 'Name') }}<th>Email</th><th>Tax ID</th><th>Role</th></tr></thead>
+<tbody>
+{% for u in users %}<tr><td class="muted" data-label="ID">{{ u.id }}</td><td data-label="Username"><b>{{ u.username }}</b></td><td data-label="Name">{{ u.full_name }}</td><td data-label="Email">{{ u.email }}</td><td data-label="Tax ID">{{ u.tax_id }}</td><td data-label="Role"><span class="role {{ u.role }}">{{ u.role }}</span></td></tr>
+{% endfor %}
+</tbody></table></div></section>
+{% endblock %}
